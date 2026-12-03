@@ -1,7 +1,7 @@
 {% load static %} {% load i18n %}
 
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html class="no-js" lang="{{ LANGUAGE_CODE|default:'en' }}">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="{% static 'assets/css/meanmenu.css' %}" />
     <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
     <link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'assets/css/registration.css' %}" />
   </head>
 
   <body>
@@ -59,126 +60,12 @@
     {% include 'components/hamburger-menu.html' %}
     {% include 'components/navbar.html' %}
     {% include 'components/scroll-navbar.html' %}
-    <main id="primary" class="site-main">
-      <section class="tj-page-header section-gap-x">
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-12">
-              <div class="tj-page-header-content text-center">
-                <span id="tj-page-title" class="tj-page-title"
-                  >{% trans "Register" %}</span
-                >
-                <div class="tj-page-link">
-                  <span><i class="tji-home"></i></span>
-                  <span>
-                    <a href="{% url 'home' %}">{% trans "Home" %}</a>
-                  </span>
-                  <span><i class="tji-arrow-right"></i></span>
-                  <span>
-                    <span>{% trans "Register" %}</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div
-          class="page-header-overlay"
-          data-bg-image="{% static 'assets/images/shape/pheader-overlay.webp' %}"
-        ></div>
-      </section>
-      <section class="full-width tj-page__area section-gap-3">
-        <div class="container">
-          <div class="row">
-            <div class="col-12">
-              <div class="tj-page__container">
-                <div class="tj-entry__content">
-                  <div class="woocommerce">
-                    <div class="woo-login-form">
-                      <h3>{% trans "Register" %}</h3>
-
-                      {% if messages %}
-                      <ul class="error-messages">
-                        {% for message in messages %}
-                        <li>{{ message }}</li>
-                        {% endfor %}
-                      </ul>
-                      {% endif %}
-
-                      <form id="registerForm" method="POST">
-                        {% csrf_token %}
-
-                        <p>
-                          <label>{% trans "Username" %}</label>
-                          <input type="text" name="username" required />
-                        </p>
-
-                        <div style="display: flex; gap: 10px">
-                          <p style="flex: 1">
-                            <label>{% trans "First Name" %}</label>
-                            <input type="text" name="first_name" required />
-                          </p>
-                          <p style="flex: 1">
-                            <label>{% trans "Last Name" %}</label>
-                            <input type="text" name="last_name" required />
-                          </p>
-                        </div>
-
-                        <p>
-                          <label>{% trans "Email" %}</label>
-                          <input type="email" name="email" required />
-                        </p>
-
-                        <div style="display: flex; gap: 10px">
-                          <p style="flex: 1">
-                            <label>{% trans "Password" %}</label>
-                            <input type="password" name="password1" required />
-                          </p>
-                          <p style="flex: 1">
-                            <label>{% trans "Confirm Password" %}</label>
-                            <input type="password" name="password2" required />
-                          </p>
-                        </div>
-
-                        <div style="display: flex; gap: 10px">
-                          <p style="flex: 1">
-                            <label>{% trans "Phone Number" %}</label>
-                            <input type="text" name="phone_number" />
-                          </p>
-                          <p style="flex: 1">
-                            <label>{% trans "Organization" %}</label>
-                            <input type="text" name="organization" />
-                          </p>
-                        </div>
-
-                        <p>
-                          <label>{% trans "Position" %}</label>
-                          <input type="text" name="position" />
-                        </p>
-
-                        <button
-                          type="submit"
-                          class="woocommerce-button button woocommerce-form-login__submit"
-                          name="login"
-                        >
-                          <span class="btn-text"
-                            ><span>{% trans "Register" %}</span></span
-                          >
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      </main>
+    {% include 'account/registration_content.html' %}
 
     {% include 'components/footer.html' %}
     <script src="{% static 'assets/js/jquery.min.js' %}"></script>
     <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'assets/js/gsap.min.js' %}"></script>
     <script src="{% static 'assets/js/gsap-scroll-to-plugin.min.js' %}"></script>
     <script src="{% static 'assets/js/gsap-scroll-trigger.min.js' %}"></script>
     <script src="{% static 'assets/js/gsap-split-text.min.js' %}"></script>
@@ -191,55 +78,9 @@
     <script src="{% static 'assets/js/wow.min.js' %}"></script>
     <script src="{% static 'assets/js/meanmenu.js' %}"></script>
     <script src="{% static 'assets/js/main.js' %} "></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     {% include 'components/openai_translate_assets.html' %}
         <script src="{% static 'assets/js/navbar.js' %}"></script>
 
-    <script>
-      document
-        .getElementById("registerForm")
-        .addEventListener("submit", function (e) {
-          e.preventDefault(); // This is crucial: it stops the form from submitting the old-fashioned way.
-
-          let formData = new FormData(this);
-
-          fetch("{% url 'register' %}", {
-            method: "POST",
-            headers: {
-              "X-Requested-With": "XMLHttpRequest",
-            },
-            body: formData,
-          })
-            .then((res) => res.json())
-            .then((data) => {
-              if (data.status === "success") {
-                Swal.fire({
-                  icon: "success",
-                  title: "{% trans 'Registration Successful' %}",
-                  text: "{% trans 'Your registration has been successfully submitted! It will be reviewed by an administrator shortly.' %}",
-                  confirmButtonText: "{% trans 'OK' %}",
-                }).then(() => {
-                  // This part only runs AFTER the user clicks "OK" on the alert.
-                  window.location.href = "{% url 'home' %}";
-                });
-              } else {
-                // If there's an error from the server (e.g., username taken)
-                Swal.fire({
-                  icon: "error",
-                  title: "{% trans 'Registration failed' %}",
-                  text: data.message,
-                });
-              }
-            })
-            .catch((err) => {
-              // If there's a network error
-              Swal.fire({
-                icon: "error",
-                title: "{% trans 'Error' %}",
-                text: "{% trans 'Something went wrong' %}",
-              });
-            });
-        });
-    </script>
+    <script src="{% static 'assets/js/registration.js' %}" defer></script>
   </body>
 </html>

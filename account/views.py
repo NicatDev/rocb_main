@@ -216,60 +216,8 @@ def login_view(request):
     list(messages.get_messages(request))  # iterating clears them
     return response
 
-from django.contrib.auth.models import User
-from django.http import JsonResponse
-from django.shortcuts import render
-from .models import Profile
-from django.contrib.auth import login
+from .registration import register_view
 
-def register_view(request):
-    if request.method == "POST" and request.headers.get("x-requested-with") == "XMLHttpRequest":
-        username = request.POST.get("username")
-        email = request.POST.get("email")
-        first_name = request.POST.get("first_name")
-        last_name = request.POST.get("last_name")
-        password1 = request.POST.get("password1")
-        password2 = request.POST.get("password2")
-        phone_number = request.POST.get("phone_number")
-        organization = request.POST.get("organization")
-        position = request.POST.get("position")
-        # Validate passwords
-        if password1 != password2:
-            return JsonResponse({"error": "Passwords do not match"}, status=400)
-
-        # Check if username or email already exists
-        if User.objects.filter(username=username).exists():
-            return JsonResponse({"error": "Username already taken"}, status=400)
-        if User.objects.filter(email=email).exists():
-            return JsonResponse({"error": "Email already registered"}, status=400)
-
-        # Create user
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password1,
-            first_name=first_name,
-            last_name=last_name
-        )
-        
-        user.is_active = False
-        user.save()
-
-        # Create profile with additional fields
-        Profile.objects.create(
-            user=user,
-            phone_number=phone_number,
-            organization=organization,
-            position=position
-        )
-
-
-        return JsonResponse({
-            "status": "success",
-            "message": "Your registration has been successfully submitted! It will be reviewed by an administrator shortly."
-        })
-
-    return render(request, "register.html")
 
 def is_staff(user):
     return user.is_staff

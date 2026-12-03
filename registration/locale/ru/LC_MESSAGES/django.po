@@ -1,0 +1,301 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ROCB Europe registration\n"
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Account registration"
+msgstr "Регистрация аккаунта"
+
+msgid "Breadcrumb"
+msgstr "Навигация"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Account access"
+msgstr "Личный кабинет"
+
+msgid "STAY CONNECTED"
+msgstr "ОСТАВАЙТЕСЬ НА СВЯЗИ"
+
+msgid "Your connection to ROCB Europe."
+msgstr "На связи с ROCB Europe."
+
+msgid ""
+"Create your personal account to access resources and stay connected with our"
+" regional community."
+msgstr ""
+"Создайте личный аккаунт, чтобы получать доступ к материалам и поддерживать "
+"связь с нашим региональным сообществом."
+
+msgid "Registration steps"
+msgstr "Этапы регистрации"
+
+msgid "Your details"
+msgstr "Ваши данные"
+
+msgid "Set up your account"
+msgstr "Создание аккаунта"
+
+msgid "Verify email"
+msgstr "Подтверждение"
+
+msgid "Confirm it is you"
+msgstr "Проверка почты"
+
+msgid "Your email confirms your account."
+msgstr "Подтвердите аккаунт через электронную почту."
+
+msgid "GET STARTED"
+msgstr "НАЧНИТЕ ЗДЕСЬ"
+
+msgid "Create your account"
+msgstr "Создайте аккаунт"
+
+msgid "Add your details, then verify your email to get started."
+msgstr "Укажите свои данные и подтвердите адрес электронной почты."
+
+msgid "Send verification code"
+msgstr "Отправить код подтверждения"
+
+msgid ""
+"We will email you a six-digit code. Your account is created after "
+"verification."
+msgstr ""
+"Мы отправим шестизначный код на вашу почту. Аккаунт будет создан после "
+"подтверждения."
+
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "ONE MORE STEP"
+msgstr "ЕЩЁ ОДИН ШАГ"
+
+msgid "Check your inbox"
+msgstr "Проверьте почту"
+
+msgid "Enter the six-digit verification code sent to"
+msgstr "Введите шестизначный код, отправленный на"
+
+msgid "Code expires in"
+msgstr "Код действителен ещё"
+
+msgid "Your code has expired. Request a new one below."
+msgstr "Срок действия кода истёк. Запросите новый код ниже."
+
+msgid ""
+"For your security, code entry is temporarily locked. Request a new code when"
+" the wait ends."
+msgstr ""
+"Ввод кода временно заблокирован. После окончания ожидания запросите новый "
+"код."
+
+msgid "Verify and create account"
+msgstr "Подтвердить и создать аккаунт"
+
+msgid ""
+"Did not receive an email? Check your spam folder or request a new code."
+msgstr "Письмо не пришло? Проверьте папку «Спам» или запросите новый код."
+
+msgid "Send a new code"
+msgstr "Отправить новый код"
+
+msgid "Change email or details"
+msgstr "Изменить почту или данные"
+
+msgid "You will enter your password again."
+msgstr "Пароль нужно будет ввести заново."
+
+msgid "Refresh this page after the wait ends to request a new code."
+msgstr ""
+"После окончания ожидания обновите страницу, чтобы запросить новый код."
+
+msgid "Refresh page"
+msgstr "Обновить страницу"
+
+msgid "YOU ARE ALL SET"
+msgstr "ВСЁ ГОТОВО"
+
+msgid "Your email is verified"
+msgstr "Почта подтверждена"
+
+msgid ""
+"Your account is ready. Sign in with your username and password to continue."
+msgstr "Аккаунт готов. Войдите с вашим именем пользователя и паролем."
+
+msgid "Verified email"
+msgstr "Подтверждённая почта"
+
+msgid "Continue to sign in"
+msgstr "Перейти ко входу"
+
+msgid "Back to home"
+msgstr "На главную"
+
+msgid "optional"
+msgstr "необязательно"
+
+msgid "Show password"
+msgstr "Показать пароль"
+
+msgid "Hide password"
+msgstr "Скрыть пароль"
+
+msgid "Show"
+msgstr "Показать"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+msgid "Please wait…"
+msgstr "Подождите…"
+
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "First Name"
+msgstr "Имя"
+
+msgid "Last Name"
+msgstr "Фамилия"
+
+msgid "Email"
+msgstr "Электронная почта"
+
+msgid "Phone Number"
+msgstr "Телефон"
+
+msgid "Organization"
+msgstr "Организация"
+
+msgid "Position"
+msgstr "Должность"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Confirm password"
+msgstr "Повторите пароль"
+
+msgid "Verification code"
+msgstr "Код подтверждения"
+
+msgid "Username is too long."
+msgstr "Слишком длинное имя пользователя."
+
+msgid "This username is already in use. Please choose another or sign in."
+msgstr "Это имя пользователя уже занято. Выберите другое или войдите."
+
+msgid ""
+"An account with this email already exists. Sign in or contact support if you"
+" are awaiting approval."
+msgstr ""
+"Аккаунт с такой почтой уже существует. Войдите или обратитесь в поддержку, "
+"если ожидаете одобрения."
+
+msgid "Passwords do not match."
+msgstr "Пароли не совпадают."
+
+msgid "Enter the six-digit code from your email."
+msgstr "Введите шестизначный код из письма."
+
+msgid "Too many requests. Please try again later."
+msgstr "Слишком много запросов. Повторите попытку позже."
+
+msgid "Your registration session has expired. Please start again."
+msgstr "Сессия регистрации истекла. Начните заново."
+
+msgid "Too many incorrect codes. Wait 15 minutes, then request a new code."
+msgstr ""
+"Слишком много неверных кодов. Подождите 15 минут и запросите новый код."
+
+msgid "Your ROCB Europe verification code"
+msgstr "Ваш код подтверждения ROCB Europe"
+
+msgid "Request a new code before trying again."
+msgstr "Перед следующей попыткой запросите новый код."
+
+msgid "This code has expired. Please request a new code."
+msgstr "Срок действия кода истёк. Запросите новый код."
+
+msgid "That code is incorrect. Please check your email and try again."
+msgstr "Неверный код. Проверьте письмо и попробуйте ещё раз."
+
+msgid ""
+"An account with these details already exists. Please sign in or change your "
+"details."
+msgstr "Аккаунт с такими данными уже существует. Войдите или измените данные."
+
+msgid "Please wait before requesting another code."
+msgstr "Подождите перед повторной отправкой кода."
+
+msgid "You have requested too many codes. Please start again later."
+msgstr "Вы запросили слишком много кодов. Начните заново позже."
+
+msgid "The service is busy. Please try again in a moment."
+msgstr "Сервис временно занят. Повторите попытку через некоторое время."
+
+msgid "Please correct the highlighted fields."
+msgstr "Исправьте выделенные поля."
+
+msgid "This form is out of date. Refresh the page and try again."
+msgstr "Эта форма устарела. Обновите страницу и попробуйте ещё раз."
+
+msgid "A new code has been sent. Use the most recent email."
+msgstr "Новый код отправлен. Используйте код из последнего письма."
+
+msgid "Invalid request."
+msgstr "Неверный запрос."
+
+msgid "We could not send your email. Please try again in a moment."
+msgstr "Не удалось отправить письмо. Повторите попытку через некоторое время."
+
+msgid ""
+"These account details are no longer available. Please sign in or change your"
+" details."
+msgstr "Эти данные аккаунта больше недоступны. Войдите или измените данные."
+
+msgid "Verify your email address"
+msgstr "Подтвердите адрес электронной почты"
+
+msgid "Your ROCB Europe verification code is: %(code)s"
+msgstr "Ваш код подтверждения ROCB Europe: %(code)s"
+
+msgid ""
+"This code expires in %(minutes)s minutes. Enter it in the browser where you "
+"started registration."
+msgstr ""
+"Код действителен %(minutes)s минут. Введите его в браузере, в котором начали"
+" регистрацию."
+
+msgid "If you requested another code, use only the most recent email."
+msgstr ""
+"Если вы запросили новый код, используйте код только из последнего письма."
+
+msgid "Do not share this code. ROCB Europe staff will never ask you for it."
+msgstr ""
+"Никому не сообщайте этот код. Сотрудники ROCB Europe никогда не попросят его"
+" у вас."
+
+msgid ""
+"If you did not start this registration, you can ignore this email. No "
+"account will be created without verification."
+msgstr ""
+"Если вы не начинали регистрацию, проигнорируйте письмо. Без подтверждения "
+"аккаунт не будет создан."
+
+msgid ""
+"Your registration session has expired. Please enter your details again."
+msgstr "Сессия регистрации истекла. Введите данные ещё раз."
+
+msgid "Your form has expired. Refresh this page and try again."
+msgstr "Срок действия формы истёк. Обновите страницу и попробуйте ещё раз."

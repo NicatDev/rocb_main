@@ -3,7 +3,7 @@ from django.db import models
 from ckeditor.widgets import CKEditorWidget
 
 from .models import (
-    Registration, Event, EventSection, News, NewsSection,
+    Registration, Event, EventSection,
     MeetingRegistrations, Faq, MeetingDocuments, DocumentExperts, DocumentFiles
 )
 from modeltranslation.admin import (
@@ -18,10 +18,6 @@ class EventModelInline(TranslationStackedInline):
     extra = 0
     formfield_overrides = {models.TextField: CKEDITOR_TEXTFIELD}
 
-class NewsModelInline(TranslationStackedInline):
-    model = NewsSection
-    extra = 0
-
 class DocumentExpertsInline(TranslationTabularInline):
     model = DocumentExperts
     extra = 1
@@ -35,11 +31,6 @@ class EventAdmin(TabbedTranslationAdmin):
     list_display = ("title",)
     inlines = [EventModelInline]
     formfield_overrides = {models.TextField: CKEDITOR_TEXTFIELD}
-
-@admin.register(News)
-class NewsAdmin(TabbedTranslationAdmin): 
-    list_display = ("title",)
-    inlines = [NewsModelInline]
 
 @admin.register(MeetingRegistrations)
 class MeetingRegisterAdmin(TabbedTranslationAdmin):

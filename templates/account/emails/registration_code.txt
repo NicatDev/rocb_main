@@ -1,0 +1,11 @@
+{% load i18n %}{% trans "Verify your email address" %}
+
+{% blocktrans %}Your ROCB Europe verification code is: {{ code }}{% endblocktrans %}
+
+{% blocktrans %}This code expires in {{ minutes }} minutes. Enter it in the browser where you started registration.{% endblocktrans %}
+{% trans "If you requested another code, use only the most recent email." %}
+{% trans "Do not share this code. ROCB Europe staff will never ask you for it." %}
+
+{% trans "If you did not start this registration, you can ignore this email. No account will be created without verification." %}
+
+ROCB Europe

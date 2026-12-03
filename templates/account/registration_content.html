@@ -1,0 +1,68 @@
+{% load static i18n %}
+<main id="primary" class="site-main">
+<section class="registration-page" aria-label="{% trans 'Account registration' %}">
+  <div class="registration-container">
+    <nav class="registration-breadcrumb" aria-label="{% trans 'Breadcrumb' %}"><a href="{% url 'home' %}">{% trans "Home" %}</a><span aria-hidden="true">/</span><span>{% trans "Create account" %}</span></nav>
+    <div class="email-registration-card" data-registration-root data-state="{{ registration_state }}"
+         data-show="{% trans 'Show' %}" data-hide="{% trans 'Hide' %}"
+         data-show-password="{% trans 'Show password' %}" data-hide-password="{% trans 'Hide password' %}"
+         data-working="{% trans 'Please wait…' %}" data-expired="{% trans 'Your code has expired. Request a new one below.' %}">
+      <aside class="registration-aside">
+        <div class="registration-brand"><img src="{% static 'logo.png' %}" width="56" height="56" alt="ROCB Europe"><span>ROCB EUROPE<small>{% trans "Account access" %}</small></span></div>
+        <div class="registration-intro"><span class="registration-eyebrow">{% trans "STAY CONNECTED" %}</span><h2>{% trans "Your connection to ROCB Europe." %}</h2><p>{% trans "Create your personal account to access resources and stay connected with our regional community." %}</p></div>
+        <ol class="registration-steps" aria-label="{% trans 'Registration steps' %}">
+          <li class="is-current{% if registration_state != 'details' %} is-done{% endif %}"{% if registration_state == 'details' %} aria-current="step"{% endif %}><span class="registration-step-number">01</span><span><strong>{% trans "Your details" %}</strong><small>{% trans "Set up your account" %}</small></span></li>
+          <li{% if registration_state == 'verify' %} class="is-current" aria-current="step"{% elif registration_state == 'complete' %} class="is-current is-done"{% endif %}><span class="registration-step-number">02</span><span><strong>{% trans "Verify email" %}</strong><small>{% trans "Confirm it is you" %}</small></span></li>
+        </ol>
+        <div class="registration-aside-footer"><span class="registration-small-dot" aria-hidden="true"></span>{% trans "Your email confirms your account." %}</div>
+      </aside>
+      <div class="registration-panel">
+        {% if messages %}{% for message in messages %}<div class="registration-notice{% if message.tags == 'success' %} registration-notice--success{% endif %}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+        {% if registration_error %}<div class="registration-notice registration-notice--error" role="alert" tabindex="-1" data-registration-error>{{ registration_error }}</div>{% endif %}
+        {% if registration_state == 'details' %}
+          <header class="registration-panel-header"><span class="registration-eyebrow">{% trans "GET STARTED" %}</span><h1>{% trans "Create your account" %}</h1><p>{% trans "Add your details, then verify your email to get started." %}</p></header>
+          <form method="post" action="{% url 'register' %}" class="registration-form" data-registration-form>
+            {% csrf_token %}<input type="hidden" name="action" value="start">
+            {{ registration_form.non_field_errors }}
+            <div class="registration-field-grid">
+              {% include 'account/registration_field.html' with field=registration_form.first_name %}
+              {% include 'account/registration_field.html' with field=registration_form.last_name %}
+              {% include 'account/registration_field.html' with field=registration_form.username %}
+              {% include 'account/registration_field.html' with field=registration_form.email %}
+              {% include 'account/registration_field.html' with field=registration_form.phone_number %}
+              {% include 'account/registration_field.html' with field=registration_form.organization %}
+              {% include 'account/registration_field.html' with field=registration_form.position wide=True %}
+              {% include 'account/registration_field.html' with field=registration_form.password1 %}
+              {% include 'account/registration_field.html' with field=registration_form.password2 %}
+            </div>
+            <button type="submit" class="registration-button registration-button--primary"><span>{% trans "Send verification code" %}</span><span aria-hidden="true">→</span></button>
+            <p class="registration-form-note">{% trans "We will email you a six-digit code. Your account is created after verification." %}</p>
+          </form>
+          <p class="registration-signin">{% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Sign in" %}<span aria-hidden="true"> ↗</span></a></p>
+        {% elif registration_state == 'verify' %}
+          <div class="registration-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <header class="registration-panel-header"><span class="registration-eyebrow">{% trans "ONE MORE STEP" %}</span><h1>{% trans "Check your inbox" %}</h1><p>{% trans "Enter the six-digit verification code sent to" %}<br><strong class="registration-email">{{ pending_registration.email }}</strong></p></header>
+          <form method="post" action="{% url 'register' %}" class="registration-form registration-code-form" data-registration-form>
+            {% csrf_token %}<input type="hidden" name="action" value="verify"><input type="hidden" name="registration_id" value="{{ pending_registration.pk }}">
+            <div class="registration-field{% if verification_form.code.errors %} has-error{% endif %}"><label for="{{ verification_form.code.id_for_label }}">{{ verification_form.code.label }}</label>{{ verification_form.code }}<div id="code-errors" class="registration-field-errors">{{ verification_form.code.errors }}</div></div>
+            <p id="code-help" class="registration-timer" data-code-seconds="{{ code_seconds }}">{% trans "Code expires in" %} <strong data-code-countdown></strong><span data-code-expired{% if code_seconds %} hidden{% endif %}>{% trans "Your code has expired. Request a new one below." %}</span></p>
+            {% if locked_seconds %}<p class="registration-form-note">{% trans "For your security, code entry is temporarily locked. Request a new code when the wait ends." %}</p>{% endif %}
+            <button type="submit" class="registration-button registration-button--primary" data-verify-button{% if not can_verify %} disabled{% endif %}><span>{% trans "Verify and create account" %}</span><span aria-hidden="true">→</span></button>
+          </form>
+          <div class="registration-resend"><p>{% trans "Did not receive an email? Check your spam folder or request a new code." %}</p>
+            <form method="post" action="{% url 'register' %}" data-registration-form>{% csrf_token %}<input type="hidden" name="action" value="resend"><input type="hidden" name="registration_id" value="{{ pending_registration.pk }}"><button type="submit" class="registration-text-button" data-resend-button data-resend-seconds="{{ resend_seconds }}"{% if resend_seconds %} disabled{% endif %}>{% trans "Send a new code" %}<span data-resend-countdown aria-hidden="true"></span></button></form>
+          </div>
+          <form method="post" action="{% url 'register' %}" class="registration-change" data-registration-form>{% csrf_token %}<input type="hidden" name="action" value="restart"><input type="hidden" name="registration_id" value="{{ pending_registration.pk }}"><button type="submit" class="registration-text-button">← {% trans "Change email or details" %}</button><span>{% trans "You will enter your password again." %}</span></form>
+          <noscript><p class="registration-form-note">{% trans "Refresh this page after the wait ends to request a new code." %} <a href="{% url 'register' %}">{% trans "Refresh page" %}</a></p></noscript>
+        {% else %}
+          <div class="registration-status-icon registration-status-icon--success" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <header class="registration-panel-header"><span class="registration-eyebrow">{% trans "YOU ARE ALL SET" %}</span><h1>{% trans "Your email is verified" %}</h1><p>{% trans "Your account is ready. Sign in with your username and password to continue." %}</p></header>
+          <div class="registration-account-summary"><span>{% trans "Username" %}</span><strong>{{ pending_registration.username }}</strong><span>{% trans "Verified email" %}</span><strong>{{ pending_registration.email }}</strong></div>
+          <a href="{% url 'login' %}" class="registration-button registration-button--primary"><span>{% trans "Continue to sign in" %}</span><span aria-hidden="true">→</span></a>
+          <a href="{% url 'home' %}" class="registration-home-link">{% trans "Back to home" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+</main>

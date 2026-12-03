@@ -91,6 +91,7 @@ INSTALLED_APPS = [
     "contact",
     "region",
     "account",
+    "registration.apps.RegistrationConfig",
     "analytics",
     "publicity",
     "etraining",
@@ -267,7 +268,8 @@ OPENAI_TRANSLATE_TIMEOUT = int(os.environ.get('OPENAI_TRANSLATE_TIMEOUT', '90'))
 
 
 # --- Outgoing email (Gmail SMTP) ---
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_TIMEOUT = 10
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
@@ -279,3 +281,7 @@ ROCB_NOTIFY_STAFF_EMAILS = [
     "info@rocb-europe.org",
     "nicat254memmedov@gmail.com",
 ]
+
+# Trust forwarded IPs only from explicitly configured reverse proxies.
+REGISTRATION_TRUSTED_PROXIES = [value.strip() for value in os.environ.get('REGISTRATION_TRUSTED_PROXIES', '').split(',') if value.strip()]
+CSRF_FAILURE_VIEW = 'account.registration.registration_csrf_failure'
