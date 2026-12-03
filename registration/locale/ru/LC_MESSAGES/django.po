@@ -299,3 +299,18 @@ msgstr "Сессия регистрации истекла. Введите да�
 
 msgid "Your form has expired. Refresh this page and try again."
 msgstr "Срок действия формы истёк. Обновите страницу и попробуйте ещё раз."
+
+msgid "Signing in…"
+msgstr "Выполняется вход…"
+
+msgid "Could not prepare sign-in. Check your connection and try again."
+msgstr ""
+"Не удалось подготовить вход. Проверьте подключение и попробуйте ещё раз."
+
+msgid ""
+"Your sign-in form has been refreshed. Please enter your password and try "
+"again."
+msgstr "Форма входа обновлена. Введите пароль и попробуйте ещё раз."
+
+msgid "Invalid username or password."
+msgstr "Неверное имя пользователя или пароль."

@@ -1,4 +1,5 @@
 from django.urls import path, include
+from .login import login_csrf_token
 from .views import (
     login_view,
     logout_view,
@@ -14,6 +15,7 @@ from .views import (
 
 urlpatterns = [
     path('login', login_view, name='login'),
+    path('login/csrf/', login_csrf_token, name='login_csrf_token'),
     path('logout', logout_view, name='logout'),
     path('logout_url_view', logout_url_view, name='logout_url_view'),
     path('register', register_view, name='register'),

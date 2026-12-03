@@ -1,7 +1,7 @@
 {% load static %} {% load i18n %}
 
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html class="no-js" lang="{{ LANGUAGE_CODE|default:'en' }}">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
@@ -128,10 +128,16 @@
                       {% endif %}
 
                       <form
+                        id="websiteLoginForm"
                         class="woocommerce-form woocommerce-form-login login"
                         method="post"
+                        action="{% url 'login' %}"
+                        data-csrf-url="{% url 'login_csrf_token' %}"
+                        data-signing-in="{% trans 'Signing in…' %}"
+                        data-connection-error="{% trans 'Could not prepare sign-in. Check your connection and try again.' %}"
                       >
                         {% csrf_token %}
+                        <p id="login-status" class="error-messages" role="status" aria-live="polite" tabindex="-1"{% if not login_error %} hidden{% endif %}>{{ login_error }}</p>
                         <p
                           class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide"
                         >
@@ -143,6 +149,8 @@
                             type="text"
                             name="username"
                             id="username"
+                            value="{{ login_username }}"
+                            maxlength="150"
                             autocomplete="username"
                             required
                           />
@@ -179,7 +187,7 @@
                               <a href="{% url 'register' %}"><span>{% trans 'Register now' %}</span></a>
                             </label>
                           </div>
-                            <input type="hidden" name="next" value="{{ request.GET.next }}">
+                            <input type="hidden" name="next" value="{{ next_url }}">
                           <div class="col-sm-12">
                             <button
                               type="submit"
@@ -251,5 +259,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     {% include 'components/openai_translate_assets.html' %}
         <script src="{% static 'assets/js/navbar.js' %}"></script>
+    {% include 'account/login_security_script.html' %}
   </body>
 </html>

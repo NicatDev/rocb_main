@@ -344,6 +344,10 @@ def register_view(request):
 
 @never_cache
 def registration_csrf_failure(request, reason=''):
+    match = getattr(request, 'resolver_match', None)
+    if match and match.view_name == 'login':
+        from .login import login_csrf_failure
+        return login_csrf_failure(request)
     if request.path.rstrip('/').endswith('/register'):
         return _page(request, error=RegistrationError(
             _('Your form has expired. Refresh this page and try again.'), 403))

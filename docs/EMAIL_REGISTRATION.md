@@ -42,3 +42,9 @@ python manage.py makemigrations registration --check --dry-run --settings=projec
 ```
 
 The test settings use an in-memory SQLite database and Django's in-memory email backend, never the configured database or real SMTP. Existing apps without committed migrations are synchronized only in that isolated test database. Registration's migration is executed normally. To run the same tests against PostgreSQL in CI, provide an isolated test database configuration and the required create-test-database permissions; do not point tests at production.
+
+## Sign-in after verification
+
+Login pages and the same-origin `/en/login/csrf/` (or `/ru/login/csrf/`) preparation endpoint send `no-store` headers. Immediately before a login POST, the browser fetches a fresh CSRF token; it also detects a login completed in another tab and avoids posting the old form again. Duplicate submissions are blocked while preparing sign-in. A failed preparation leaves the form available for retry and does not transmit credentials.
+
+Without JavaScript, normal CSRF-protected form submission remains available. An expired or mismatched sign-in form gets a fresh form with a clear message, preserving only the username and asking for the password again. The server never authenticates or replays credentials after a CSRF rejection. Next-page redirects are restricted to this website. This does not change external Cloudflare/WAF decisions; those must be diagnosed using the actual failed response or server logs if they recur.

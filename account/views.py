@@ -2,7 +2,7 @@ import json
 
 from django import forms
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib import messages
 from django.http import JsonResponse
 from django.contrib.auth.models import User
@@ -191,30 +191,7 @@ def logout_url_view(request):
     logout(request)
     return redirect("home")
 
-def login_view(request):
-    if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-        remember = request.POST.get("rememberme")
-        next_url = request.POST.get("next")
-        
-        user = authenticate(request, username=username, password=password)
-        
-        if user is not None:
-            login(request, user)
-            if not remember:
-                request.session.set_expiry(0)
-            if next_url:
-                return redirect(next_url)
-            return redirect("home")
-        else:
-            messages.error(request, "Invalid username or password")
-
-    response = render(request, "login.html")
-    
-    # Explicitly delete messages from session (optional)
-    list(messages.get_messages(request))  # iterating clears them
-    return response
+from .login import login_view
 
 from .registration import register_view
 
