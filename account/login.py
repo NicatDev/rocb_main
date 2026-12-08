@@ -1,6 +1,7 @@
 """Website sign-in with fresh CSRF preparation and safe retry behavior."""
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth import get_user_model
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect, render
@@ -25,10 +26,26 @@ def _next_url(request):
     return value
 
 
+class WebsiteAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].max_length = 254
+
+    def clean(self):
+        identifier = self.cleaned_data.get('username', '')
+        if '@' in identifier:
+            users = get_user_model().objects
+            if not users.filter(username=identifier).exists():
+                matches = list(users.filter(email__iexact=identifier).values_list('username', flat=True)[:2])
+                if len(matches) == 1:
+                    self.cleaned_data['username'] = matches[0]
+        return super().clean()
+
+
 def _login_page(request, error='', status=200):
     return render(request, 'login.html', {
         'login_error': error,
-        'login_username': request.POST.get('username', '')[:150] if request.method == 'POST' else '',
+        'login_username': request.POST.get('username', '')[:254] if request.method == 'POST' else '',
         'next_url': _next_url(request),
     }, status=status)
 
@@ -40,7 +57,7 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect(_next_url(request) or 'home')
     if request.method == 'POST':
-        form = AuthenticationForm(request=request, data=request.POST)
+        form = WebsiteAuthenticationForm(request=request, data=request.POST)
         if form.is_valid():
             auth_login(request, form.get_user())
             if not request.POST.get('rememberme'):

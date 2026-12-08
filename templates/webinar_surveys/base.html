@@ -1,0 +1,26 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ language|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}Webinar surveys{% endblock %} | ROCB Europe</title>
+  <link rel="icon" href="{% static 'logo.png' %}">
+  <style>{% include 'webinar_surveys/styles.css' %}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <img src="{% static 'logo.png' %}" width="132" height="48" alt="ROCB Europe">
+      {% block topbar %}{% endblock %}
+    </div>
+  </header>
+  <main class="shell {% block main_class %}{% endblock %}" id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell site-footer">ROCB Europe</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

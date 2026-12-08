@@ -1,5 +1,8 @@
 from django.urls import path, include
 from .login import login_csrf_token
+from .password_reset import (
+    ConfirmPasswordReset, PasswordResetFinished, PasswordResetSent, RequestPasswordReset,
+)
 from .views import (
     login_view,
     logout_view,
@@ -16,6 +19,10 @@ from .views import (
 urlpatterns = [
     path('login', login_view, name='login'),
     path('login/csrf/', login_csrf_token, name='login_csrf_token'),
+    path('forgot-password/', RequestPasswordReset.as_view(), name='password_reset'),
+    path('forgot-password/sent/', PasswordResetSent.as_view(), name='password_reset_done'),
+    path('reset-password/<uidb64>/<token>/', ConfirmPasswordReset.as_view(), name='password_reset_confirm'),
+    path('reset-password/done/', PasswordResetFinished.as_view(), name='password_reset_complete'),
     path('logout', logout_view, name='logout'),
     path('logout_url_view', logout_url_view, name='logout_url_view'),
     path('register', register_view, name='register'),

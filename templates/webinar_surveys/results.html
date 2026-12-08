@@ -1,0 +1,92 @@
+{% extends 'webinar_surveys/base.html' %}
+{% block title %}Survey results{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'webinar_dashboard' %}">← All surveys</a>
+  <header class="hero">
+    <h1>{{ survey.title }}</h1>
+    <p>Survey results <span aria-hidden="true">·</span> {{ survey.created_at|date:"j M Y" }}</p>
+  </header>
+  <div class="workspace">
+    <div class="stack">
+      <section class="panel" aria-labelledby="share-heading">
+        <h2 id="share-heading">Share this survey</h2>
+        <label for="share-link">Public link</label>
+        <input id="share-link" type="url" readonly value="{{ share_url }}">
+        <div class="actions">
+          <button class="button primary" id="copy-link" type="button" hidden>Copy link</button>
+          <a class="button secondary" href="{% url 'webinar_surveys:qr' survey.id %}">Download QR code</a>
+          <a class="button secondary" href="{% url 'webinar_surveys:public' survey.id %}" target="_blank" rel="noopener noreferrer">Preview form <span aria-hidden="true">↗</span></a>
+        </div>
+        <p id="copy-result" class="muted" role="status"></p>
+        {% if survey.webinar_url %}<a class="external" href="{{ survey.webinar_url }}" target="_blank" rel="noopener noreferrer">Open saved webinar link <span aria-hidden="true">↗</span></a>{% endif %}
+      </section>
+      <details class="panel" {% if form.errors %}open{% endif %}>
+        <summary>Edit survey details</summary>
+        <form method="post" class="stack">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {% include 'webinar_surveys/field.html' with field=form.title %}
+          {% include 'webinar_surveys/field.html' with field=form.webinar_url %}
+          <button class="button primary" type="submit">Save details</button>
+        </form>
+      </details>
+    </div>
+    <section class="panel" aria-labelledby="response-heading">
+      <h2 id="response-heading">Response summary</h2>
+      <dl class="metrics">
+        <div><dt>Responses</dt><dd>{{ total }}</dd></div>
+        <div><dt>Written comments</dt><dd>{{ comments.paginator.count }}</dd></div>
+      </dl>
+      {% if total %}
+        <div class="result-list">
+        {% for rating in ratings %}
+          <section class="result-item" aria-labelledby="question-result-{{ rating.number }}">
+            <div class="result-title"><h3 id="question-result-{{ rating.number }}">{{ rating.number }}. {{ rating.question }}</h3>
+              <span class="badge">{{ rating.average|floatformat:"1" }} / 5</span>
+            </div>
+            <ul class="breakdown">
+              {% for option in rating.options %}
+                <li><div><span>{{ option.label }}</span><strong>{{ option.count }} <span class="muted">({{ option.percent }}%)</span></strong></div>
+                  <meter min="0" max="100" value="{{ option.percent }}" aria-label="{{ option.label }} percentage">{{ option.percent }}%</meter></li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty"><strong>Waiting for responses</strong><p>Share the link or QR code to start collecting feedback.</p></div>
+      {% endif %}
+    </section>
+  </div>
+  {% if comments.paginator.count %}
+    <section class="panel comments" id="comments">
+      <h2>Comments and suggestions <span class="badge">{{ comments.paginator.count }}</span></h2>
+      {% for comment in comments %}<blockquote>{{ comment }}</blockquote>{% endfor %}
+      {% if comments.has_other_pages %}
+        <nav class="pagination" aria-label="Comment pages">
+          {% if comments.has_previous %}<a href="?comments={{ comments.previous_page_number }}#comments">Previous</a>{% endif %}
+          <span>Page {{ comments.number }} of {{ comments.paginator.num_pages }}</span>
+          {% if comments.has_next %}<a href="?comments={{ comments.next_page_number }}#comments">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  const copyButton = document.getElementById('copy-link');
+  const shareLink = document.getElementById('share-link');
+  const copyResult = document.getElementById('copy-result');
+  copyButton.hidden = false;
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink.value);
+      copyResult.textContent = 'Link copied.';
+    } catch {
+      shareLink.focus();
+      shareLink.select();
+      copyResult.textContent = 'Link selected. Copy it using your device.';
+    }
+  });
+</script>
+{% endblock %}

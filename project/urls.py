@@ -8,6 +8,7 @@ from django.contrib.sitemaps.views import sitemap
 
 from oneapp.sitemap import HomeSitemap, NewsIndexSitemap, NewsSitemap
 from oneapp.views import robots_txt
+from webinar_surveys.views import dashboard as webinar_dashboard
 # OpenAI translate API (disabled — see OPENAI_TRANSLATION_NOTES.md):
 # from oneapp.views_translate import translate_html_api
 
@@ -23,6 +24,8 @@ sitemaps = {
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('form/webinerform', webinar_dashboard, name='webinar_dashboard'),
+    path('form/webinerform/', include('webinar_surveys.urls')),
     path('api/region/', include('region.api_urls')),
     # path('api/translate/', translate_html_api, name='openai_translate'),
     path('i18n/', include('django.conf.urls.i18n')),

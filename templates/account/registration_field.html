@@ -2,7 +2,7 @@
   {% load i18n %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %}<span class="registration-optional">{% trans "optional" %}</span>{% endif %}</label>
   <div class="registration-input-wrap">
     {{ field }}
-    {% if field.name == 'password1' or field.name == 'password2' %}<button type="button" class="registration-password-toggle" data-password-target="{{ field.id_for_label }}" aria-label="{% trans 'Show password' %}" aria-pressed="false">{% trans "Show" %}</button>{% endif %}
+    {% if field.field.widget.input_type == 'password' %}<button type="button" class="registration-password-toggle" data-password-target="{{ field.id_for_label }}" aria-label="{% trans 'Show password' %}" aria-pressed="false">{% trans "Show" %}</button>{% endif %}
   </div>
   <div id="{{ field.name }}-errors" class="registration-field-errors">{{ field.errors }}</div>
   <div id="{{ field.name }}-help" class="registration-field-help">{% if field.help_text %}{{ field.help_text }}{% endif %}</div>

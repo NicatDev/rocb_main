@@ -1,0 +1,58 @@
+{% extends 'webinar_surveys/base.html' %}
+{% block title %}{{ survey.title }}{% endblock %}
+{% block main_class %}public{% endblock %}
+{% block topbar %}
+  <nav class="language" aria-label="{{ copy.language }}">
+    {% if submitted %}
+      <a href="?lang=en&amp;submitted=1" lang="en" {% if language == 'en' %}aria-current="true"{% endif %}>English</a>
+      <a href="?lang=ru&amp;submitted=1" lang="ru" {% if language == 'ru' %}aria-current="true"{% endif %}>Русский</a>
+    {% else %}
+      <button form="survey-form" type="submit" name="switch_language" value="en" formnovalidate lang="en" aria-pressed="{% if language == 'en' %}true{% else %}false{% endif %}">English</button>
+      <button form="survey-form" type="submit" name="switch_language" value="ru" formnovalidate lang="ru" aria-pressed="{% if language == 'ru' %}true{% else %}false{% endif %}">Русский</button>
+    {% endif %}
+  </nav>
+{% endblock %}
+{% block content %}
+  <header class="hero">
+    <span class="eyebrow">{{ copy.heading }}</span>
+    <h1>{{ survey.title }}</h1>
+    {% if not submitted %}<p>{{ copy.anonymous }}</p>{% endif %}
+    {% if survey.webinar_url %}<a class="external" href="{{ survey.webinar_url }}" target="_blank" rel="noopener noreferrer">{{ copy.webinar }} <span aria-hidden="true">↗</span></a>{% endif %}
+  </header>
+  {% if submitted %}
+    <section class="panel thank-you">
+      <span class="confirmation" aria-hidden="true">✓</span>
+      <h2>{{ copy.thanks }}</h2><p>{{ copy.saved }}</p>
+    </section>
+  {% else %}
+    <form id="survey-form" method="post" action="?lang={{ language }}" class="stack">
+      {% csrf_token %}
+      <input type="hidden" name="submission_token" value="{{ submission_token }}">
+      {% if error %}<div class="error-banner" role="alert">{{ error }}</div>{% endif %}
+      <p class="instructions">{{ copy.instructions }}</p>
+      {% for question in form.questions %}
+        <fieldset class="panel question">
+          <legend class="sr-only">{{ question.number }}. {{ question.text }}</legend>
+          <p class="question-title" aria-hidden="true"><span>{{ question.number }}</span>{{ question.text }}</p>
+          {% if question.errors %}<div id="error-{{ question.name }}" class="field-error">{{ question.errors }}</div>{% endif %}
+          <div class="options">
+            {% for value, label in question.options %}
+              <label class="option">
+                <input type="radio" name="{{ question.name }}" value="{{ value }}" required
+                  {% if question.selected == value|stringformat:"s" %}checked{% endif %}
+                  {% if question.errors %}aria-invalid="true" aria-describedby="error-{{ question.name }}"{% endif %}>
+                <span>{{ label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+      <section class="panel field">
+        <label for="id_comment">{{ copy.comment }}</label>
+        <textarea id="id_comment" name="comment" rows="4" maxlength="2000"{% if form.comment.errors %} aria-invalid="true" aria-describedby="comment-errors"{% endif %}>{{ form.comment.value|default_if_none:"" }}</textarea>
+        {% if form.comment.errors %}<div id="comment-errors">{{ form.comment.errors }}</div>{% endif %}
+      </section>
+      <button class="button primary submit" type="submit">{{ copy.submit }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

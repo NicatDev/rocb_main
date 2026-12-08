@@ -171,6 +171,7 @@ cython_debug/
 #.idea/
 # Registration migrations must ship with the new tables.
 !registration/migrations/*.py
+!webinar_surveys/migrations/*.py
 .registration-test-deps/
 .registration-preview.sqlite3
 .registration-previews/

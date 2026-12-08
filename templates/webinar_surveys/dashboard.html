@@ -1,0 +1,39 @@
+{% extends 'webinar_surveys/base.html' %}
+{% block content %}
+  <header class="hero">
+    <h1>Webinar surveys</h1>
+    <p>Create an anonymous evaluation form, share it with attendees and review their feedback.</p>
+  </header>
+  <div class="workspace">
+    <section class="panel">
+      <h2>Create a survey</h2>
+      <p class="muted">Each form uses the same nine questions in English and Russian.</p>
+      <form method="post" action="{% url 'webinar_dashboard' %}" class="stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% include 'webinar_surveys/field.html' with field=form.title %}
+        {% include 'webinar_surveys/field.html' with field=form.webinar_url %}
+        <button class="button primary" type="submit">Create survey and link</button>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="saved-surveys">
+      <h2 id="saved-surveys">Saved surveys <span class="badge">{{ surveys.paginator.count }}</span></h2>
+      {% for survey in surveys %}
+        <article class="survey-row">
+          <div><h3><a href="{% url 'webinar_surveys:results' survey.id %}">{{ survey.title }}</a></h3>
+          <p>{{ survey.created_at|date:"j M Y" }} <span aria-hidden="true">·</span> {{ survey.response_count }} response{{ survey.response_count|pluralize }}</p></div>
+          <a class="button secondary" href="{% url 'webinar_surveys:results' survey.id %}">View results<span class="sr-only"> for {{ survey.title }}</span></a>
+        </article>
+      {% empty %}
+        <div class="empty"><strong>No surveys yet</strong><p>Your forms, sharing links and results will appear here.</p></div>
+      {% endfor %}
+      {% if surveys.has_other_pages %}
+        <nav class="pagination" aria-label="Survey pages">
+          {% if surveys.has_previous %}<a href="?page={{ surveys.previous_page_number }}">Previous</a>{% endif %}
+          <span>Page {{ surveys.number }} of {{ surveys.paginator.num_pages }}</span>
+          {% if surveys.has_next %}<a href="?page={{ surveys.next_page_number }}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

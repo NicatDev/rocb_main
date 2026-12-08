@@ -9,7 +9,7 @@
     <meta name="description" content="{% trans 'Log in to your ROCB Europe account. Access your personal profile and use all platform features.' %}" />
 
     <!-- Site Title -->
-    <title>{% trans 'ROCB Europe - Login' %}</title>
+    <title>{% block page_title %}{% trans "ROCB Europe - Login" %}{% endblock %}</title>
 
     <!-- Place favicon.ico in the root directory -->
     <link
@@ -37,21 +37,14 @@
     <link rel="stylesheet" href="{% static 'assets/css/meanmenu.css' %}" />
     <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
     <link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
+    {% block account_styles %}
+    <link rel="stylesheet" href="{% static 'assets/css/registration.css' %}?v=20261204-1">
+    {% endblock %}
   </head>
 
   <body>
+  {% block website_body %}
     <div class="body-overlay"></div>
-
-    <!-- Preloader Start -->
-    <div class="preloader">
-      <div class="loading-container">
-        <div class="loading"></div>
-        <div id="loading-icon">
-          <img src="{% static 'logo.png' %}" alt="" style="height: 95px !important; max-height: 95px !important; width: auto !important; object-fit: contain !important;" />
-        </div>
-      </div>
-    </div>
-    <!-- Preloader end -->
 
     <!-- back to top start -->
     <div class="back-to-top-wrapper">
@@ -77,167 +70,59 @@
     {% include 'components/scroll-navbar.html' %}
     <!-- end: Header Area -->
 
-    <main id="primary" class="site-main">
-      <!-- start: Breadcrumb Section -->
-      <section class="tj-page-header section-gap-x">
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-12">
-              <div class="tj-page-header-content text-center">
-                <span id="tj-page-title" class="tj-page-title"
-                  >{% trans "Login" %}</span
-                >
-                <div class="tj-page-link">
-                  <span><i class="tji-home"></i></span>
-                  <span>
-                    <a href="index.html">{% trans "Account" %}</a>
-                  </span>
-                  <span><i class="tji-arrow-right"></i></span>
-                  <span>
-                    <span>{% trans "Login" %}</span>
-                  </span>
+    {% block website_main %}
+    <main id="primary" class="registration-page" data-registration-root
+          data-show="{% trans 'Show' %}" data-hide="{% trans 'Hide' %}"
+          data-show-password="{% trans 'Show password' %}" data-hide-password="{% trans 'Hide password' %}">
+      <div class="registration-container">
+        <nav class="registration-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+          <a href="{% url 'home' %}">{% trans "Home" %}</a><span aria-hidden="true">/</span>
+          <span aria-current="page">{% trans "Sign in" %}</span>
+        </nav>
+        <div class="email-registration-card">
+          <aside class="registration-aside">
+            <div class="registration-brand"><img src="{% static 'logo.png' %}" width="56" height="56" alt=""><span>ROCB EUROPE<small>{% trans "Account access" %}</small></span></div>
+            <div class="registration-intro"><h2>{% trans "Your connection to ROCB Europe." %}</h2></div>
+          </aside>
+          <section class="registration-panel">
+            <header class="registration-panel-header"><h1>{% trans "Sign in" %}</h1>
+              <p>{% trans "Use your email address or username to access your account." %}</p>
+            </header>
+            {% for message in messages %}<p class="registration-notice" role="status">{{ message }}</p>{% endfor %}
+            <form id="websiteLoginForm" class="registration-form" method="post" action="{% url 'login' %}"
+                  data-csrf-url="{% url 'login_csrf_token' %}" data-signing-in="{% trans 'Signing in…' %}"
+                  data-connection-error="{% trans 'Could not prepare sign-in. Check your connection and try again.' %}">
+              {% csrf_token %}
+              <p id="login-status" class="registration-notice registration-notice--error" role="status" aria-live="polite" tabindex="-1"{% if not login_error %} hidden{% endif %}>{{ login_error }}</p>
+              <div class="registration-field">
+                <label for="username">{% trans "Email or username" %}</label>
+                <input id="username" name="username" value="{{ login_username }}" type="text" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+              </div>
+              <div class="registration-field mt-3">
+                <label for="password">{% trans "Password" %}</label>
+                <div class="registration-input-wrap">
+                  <input id="password" name="password" type="password" autocomplete="current-password" required>
+                  <button type="button" class="registration-password-toggle" data-password-target="password" aria-label="{% trans 'Show password' %}" aria-pressed="false">{% trans "Show" %}</button>
                 </div>
               </div>
-            </div>
-          </div>
+              <input type="hidden" name="next" value="{{ next_url }}">
+              <button type="submit" class="registration-button registration-button--primary">
+                <span class="btn-text"><span>{% trans "Sign in" %}</span></span><span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <p class="registration-signin d-flex gap-2 flex-wrap justify-content-between">
+              <a href="{% url 'register' %}">{% trans "Create account" %}</a>
+              <a href="{% url 'password_reset' %}">{% trans "Forgot your password?" %}</a>
+            </p>
+          </section>
         </div>
-        <div
-          class="page-header-overlay"
-          data-bg-image="{% static 'assets/images/shape/pheader-overlay.webp' %}"
-        ></div>
-      </section>
-      <!-- end: Breadcrumb Section -->
-
-      <!-- start: Blog Section -->
-      <section class="full-width tj-page__area section-gap-3">
-        <div class="container">
-          <div class="row">
-            <div class="col-12">
-              <div class="tj-page__container">
-                <div class="tj-entry__content">
-                  <div class="woocommerce">
-                    <div class="woo-login-form">
-                      <h3>{% trans 'Login' %}</h3>
-
-                      {% if messages %}
-                      <ul class="error-messages">
-                        {% for message in messages %}
-                        <li>{{ message }}</li>
-                        {% endfor %}
-                      </ul>
-                      {% endif %}
-
-                      <form
-                        id="websiteLoginForm"
-                        class="woocommerce-form woocommerce-form-login login"
-                        method="post"
-                        action="{% url 'login' %}"
-                        data-csrf-url="{% url 'login_csrf_token' %}"
-                        data-signing-in="{% trans 'Signing in…' %}"
-                        data-connection-error="{% trans 'Could not prepare sign-in. Check your connection and try again.' %}"
-                      >
-                        {% csrf_token %}
-                        <p id="login-status" class="error-messages" role="status" aria-live="polite" tabindex="-1"{% if not login_error %} hidden{% endif %}>{{ login_error }}</p>
-                        <p
-                          class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide"
-                        >
-                          <label for="username"
-                            >{% trans 'Username' %}
-                            <span class="required">*</span></label
-                          >
-                          <input
-                            type="text"
-                            name="username"
-                            id="username"
-                            value="{{ login_username }}"
-                            maxlength="150"
-                            autocomplete="username"
-                            required
-                          />
-                        </p>
-
-                        <p
-                          class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide"
-                        >
-                          <label for="password"
-                            >{% trans 'Password' %} <span class="required">*</span></label
-                          >
-                          <span class="password-input">
-                            <input
-                              type="password"
-                              name="password"
-                              id="password"
-                              autocomplete="current-password"
-                              required
-                            />
-                            <button
-                              type="button"
-                              class="show-password-input"
-                              aria-label="Show password"
-                              aria-describedby="password"
-                            ></button>
-                          </span>
-                        </p>
-
-                        <div class="row form-row align-items-center rg-15">
-                          <div class="col-6">
-                            <label
-                              class="woocommerce-form__label woocommerce-form__label-for-checkbox woocommerce-form-login__rememberme"
-                            >
-                              <a href="{% url 'register' %}"><span>{% trans 'Register now' %}</span></a>
-                            </label>
-                          </div>
-                            <input type="hidden" name="next" value="{{ next_url }}">
-                          <div class="col-sm-12">
-                            <button
-                              type="submit"
-                              class="woocommerce-button button woocommerce-form-login__submit"
-                              name="login"
-                            >
-                              <span class="btn-text"><span>{% trans 'Login' %}</span></span>
-                            </button>
-                          </div>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- end: Blog Section -->
-
-      <!-- start: Cta Section -->
-
-      <!-- end: Cta Section -->
+      </div>
     </main>
+    {% endblock %}
 
     <!-- start: Footer Section -->
     {% include 'components/footer.html' %}
     <!-- end: Footer Section -->
-    {% if messages %}
-    <script>
-      document.addEventListener("DOMContentLoaded", function() {
-        const loginSection = document.querySelector('.section-gap-3');
-        if (loginSection) {
-          loginSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        {% for message in messages %}
-          Swal.fire({
-            icon: 'error',
-            title: 'Login failed',
-            text: '{{ message|escapejs }}',
-            confirmButtonText: 'OK'
-          });
-        {% endfor %}
-      });
-    </script>
-    {% endif %}
-
     <!-- JS here -->
     <script src="{% static 'assets/js/jquery.min.js' %}"></script>
     <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
@@ -256,9 +141,10 @@
     <script src="{% static 'assets/js/wow.min.js' %}"></script>
     <script src="{% static 'assets/js/meanmenu.js' %}"></script>
     <script src="{% static 'assets/js/main.js' %} "></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     {% include 'components/openai_translate_assets.html' %}
         <script src="{% static 'assets/js/navbar.js' %}"></script>
-    {% include 'account/login_security_script.html' %}
+    <script src="{% static 'assets/js/registration.js' %}?v=20261204-1" defer></script>
+    {% block account_scripts %}{% include 'account/login_security_script.html' %}{% endblock %}
+    {% endblock %}
   </body>
 </html>

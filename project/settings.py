@@ -92,6 +92,7 @@ INSTALLED_APPS = [
     "region",
     "account",
     "registration.apps.RegistrationConfig",
+    "webinar_surveys",
     "analytics",
     "publicity",
     "etraining",
@@ -270,6 +271,7 @@ OPENAI_TRANSLATE_TIMEOUT = int(os.environ.get('OPENAI_TRANSLATE_TIMEOUT', '90'))
 # --- Outgoing email (Gmail SMTP) ---
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_TIMEOUT = 10
+PASSWORD_RESET_TIMEOUT = 1800
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
