@@ -1,6 +1,4 @@
-import logging
 from functools import wraps
-from io import BytesIO
 from uuid import UUID, uuid4
 
 from django.conf import settings
@@ -8,7 +6,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.core import signing
 from django.core.paginator import Paginator
 from django.db.models import Count
-from django.http import FileResponse, HttpResponse, HttpResponseForbidden
+from django.http import FileResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -17,10 +15,10 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from .forms import ResponseForm, WebinarForm
 from .models import SurveyResponse, WebinarSurvey
+from .qr import render_qr_png
 from .questions import COPY, OPTIONS, QUESTIONS, RATING_FIELDS
 
 TOKEN_SALT = 'webinar-survey-form'
-logger = logging.getLogger(__name__)
 
 
 def survey_page(view):
@@ -107,20 +105,7 @@ def results(request, survey_id):
 @require_safe
 def download_qr(request, survey_id):
     survey = get_object_or_404(WebinarSurvey, pk=survey_id)
-    try:
-        # Keep site startup and migrations independent of the QR encoder.
-        import qrcode
-        from qrcode.image.pil import PilImage
-    except ImportError:
-        logger.exception('QR encoder unavailable in the website Python environment')
-        return HttpResponse(
-            'QR download is temporarily unavailable. You can still copy and share the survey link.',
-            status=503, content_type='text/plain; charset=utf-8',
-        )
-    image = qrcode.make(public_url(survey), image_factory=PilImage, box_size=10, border=4)
-    png = BytesIO()
-    image.save(png, format='PNG')
-    png.seek(0)
+    png = render_qr_png(public_url(survey))
     return FileResponse(png, as_attachment=True, filename=f'webinar-survey-{survey_id}.png', content_type='image/png')
 
 

@@ -37,7 +37,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   margin-bottom: clamp(18px, 4vw, 28px);
 }
 .hero p { margin-top: 10px; color: #e1edfb; max-width: 63ch; }
-.hero .external { color: white; }
 .eyebrow { display: block; font-weight: 650; font-size: .9rem; color: #deecfb; margin-bottom: 7px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-weight: 650; }
 .workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 22px; align-items: start; }
@@ -80,7 +79,6 @@ textarea { resize: vertical; display: block; }
 .button.secondary { background: #f1f6fb; border-color: var(--line); color: var(--blue); }
 .button.secondary:hover { background: #e7f0f9; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.external { display: inline-block; margin-top: 14px; overflow-wrap: anywhere; }
 .panel label[for="share-link"] { margin-top: 14px; }
 #copy-result:not(:empty) { margin-top: 8px; }
 .badge { display: inline-block; border-radius: 7px; background: #e9f2fb; color: #164e83; padding: 3px 8px; font-size: .84rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }

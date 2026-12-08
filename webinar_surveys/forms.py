@@ -1,5 +1,3 @@
-from urllib.parse import urlsplit
-
 from django import forms
 
 from .models import WebinarSurvey
@@ -7,24 +5,11 @@ from .questions import COPY, OPTIONS, QUESTIONS, RATING_FIELDS
 
 
 class WebinarForm(forms.ModelForm):
-    webinar_url = forms.URLField(
-        label='Webinar link', required=False, max_length=2048,
-        widget=forms.URLInput(attrs={'placeholder': 'https://…', 'autocomplete': 'off'}),
-    )
-
     class Meta:
         model = WebinarSurvey
-        fields = ('title', 'webinar_url')
+        fields = ('title',)
         labels = {'title': 'Form title'}
         widgets = {'title': forms.TextInput(attrs={'placeholder': 'e.g. Regional webinar evaluation'})}
-
-    def clean_webinar_url(self):
-        value = self.cleaned_data['webinar_url']
-        if value:
-            link = urlsplit(value)
-            if link.scheme != 'https' or link.username is not None or link.password is not None:
-                raise forms.ValidationError('Enter an HTTPS link without embedded credentials.')
-        return value
 
 
 class ResponseForm(forms.Form):

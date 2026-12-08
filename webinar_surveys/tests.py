@@ -50,24 +50,31 @@ class WebinarSurveyTests(TestCase):
 
     def test_create_and_edit_keep_share_link_and_saved_webinar_link(self):
         self.client.force_login(self.manager)
-        response = self.client.post(self.dashboard, {'title': 'New session', 'webinar_url': 'https://example.org/recording'})
+        self.assertNotContains(self.client.get(self.dashboard), 'name="webinar_url"')
+        response = self.client.post(self.dashboard, {'title': 'New session'})
         self.assertEqual(response.status_code, 302)
         created = WebinarSurvey.objects.get(title='New session')
-        self.assertEqual(created.webinar_url, 'https://example.org/recording')
+        self.assertEqual(created.webinar_url, '')
         share_path = reverse('webinar_surveys:public', args=[created.pk])
         share_url = 'https://rocbeurope.org' + share_path
         self.assertContains(self.client.get(response.url), share_url)
-        self.assertEqual(self.client.post(response.url, {'title': 'Edited session', 'webinar_url': created.webinar_url}).status_code, 302)
+        self.assertEqual(self.client.post(response.url, {'title': 'Edited session'}).status_code, 302)
         self.assertContains(self.client.get(response.url), share_url)
         self.assertContains(self.client.get(share_path), 'Edited session')
-        self.assertContains(self.client.get(share_path), created.webinar_url)
 
-    def test_only_title_is_required_and_unsafe_webinar_links_are_rejected(self):
+    def test_saved_legacy_webinar_link_stays_hidden_and_unchanged(self):
         self.client.force_login(self.manager)
-        for url in ('javascript:alert(1)', 'http://example.org', 'https://name:password@example.org'):
-            self.assertEqual(self.client.post(self.dashboard, {'title': 'Invalid link', 'webinar_url': url}).status_code, 200)
-        self.assertFalse(WebinarSurvey.objects.filter(title='Invalid link').exists())
-        self.assertEqual(self.client.post(self.dashboard, {'title': 'Title only'}).status_code, 302)
+        for path in (self.dashboard, self.results, self.public):
+            page = self.client.get(path)
+            self.assertNotContains(page, self.survey.webinar_url)
+            self.assertNotContains(page, 'name="webinar_url"')
+        saved_url = self.survey.webinar_url
+        self.assertEqual(self.client.post(self.results, {
+            'title': 'Only the title changes',
+            'webinar_url': 'https://example.org/another-link',
+        }).status_code, 302)
+        self.survey.refresh_from_db()
+        self.assertEqual(self.survey.webinar_url, saved_url)
 
     def test_public_page_renders_exact_bilingual_questions_without_management_links(self):
         for language in ('en', 'ru'):
@@ -134,21 +141,14 @@ class WebinarSurveyTests(TestCase):
 
     def test_download_returns_a_png_for_the_exact_public_url(self):
         self.client.force_login(self.manager)
-        import qrcode
-        with patch('qrcode.make', wraps=qrcode.make) as make:
+        from .qr import render_qr_png
+        with patch.dict(sys.modules, {'qrcode': None}), patch(
+            'webinar_surveys.views.render_qr_png', wraps=render_qr_png,
+        ) as render_png:
             response = self.client.get(self.qr, HTTP_HOST='testserver')
             image = Image.open(BytesIO(b''.join(response.streaming_content)))
             image.verify()
             self.assertEqual(image.format, 'PNG')
-            self.assertEqual(make.call_args.args[0], 'https://rocbeurope.org' + self.public)
+            self.assertEqual(render_png.call_args.args[0], 'https://rocbeurope.org' + self.public)
         self.assertTrue(response['Content-Disposition'].startswith('attachment;'))
         self.assertEqual(response['Content-Type'], 'image/png')
-
-    def test_only_qr_download_is_unavailable_without_encoder(self):
-        self.client.force_login(self.manager)
-        with patch.dict(sys.modules, {'qrcode': None}):
-            self.assertContains(self.client.get(self.dashboard), 'Saved surveys')
-            self.assertContains(self.client.get(self.results), 'Public link')
-            self.assertContains(self.client.get(self.public), self.survey.title)
-            with self.assertLogs('webinar_surveys.views', level='ERROR'):
-                self.assertContains(self.client.get(self.qr), 'copy and share the survey link', status_code=503)

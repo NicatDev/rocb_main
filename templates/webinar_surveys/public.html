@@ -17,7 +17,6 @@
     <span class="eyebrow">{{ copy.heading }}</span>
     <h1>{{ survey.title }}</h1>
     {% if not submitted %}<p>{{ copy.anonymous }}</p>{% endif %}
-    {% if survey.webinar_url %}<a class="external" href="{{ survey.webinar_url }}" target="_blank" rel="noopener noreferrer">{{ copy.webinar }} <span aria-hidden="true">↗</span></a>{% endif %}
   </header>
   {% if submitted %}
     <section class="panel thank-you">
