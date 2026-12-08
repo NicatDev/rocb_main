@@ -1,4 +1,5 @@
 import re
+import sys
 from io import BytesIO
 from unittest.mock import patch
 from uuid import uuid4
@@ -134,7 +135,7 @@ class WebinarSurveyTests(TestCase):
     def test_download_returns_a_png_for_the_exact_public_url(self):
         self.client.force_login(self.manager)
         import qrcode
-        with patch('webinar_surveys.views.qrcode.make', wraps=qrcode.make) as make:
+        with patch('qrcode.make', wraps=qrcode.make) as make:
             response = self.client.get(self.qr, HTTP_HOST='testserver')
             image = Image.open(BytesIO(b''.join(response.streaming_content)))
             image.verify()
@@ -142,3 +143,12 @@ class WebinarSurveyTests(TestCase):
             self.assertEqual(make.call_args.args[0], 'https://rocbeurope.org' + self.public)
         self.assertTrue(response['Content-Disposition'].startswith('attachment;'))
         self.assertEqual(response['Content-Type'], 'image/png')
+
+    def test_only_qr_download_is_unavailable_without_encoder(self):
+        self.client.force_login(self.manager)
+        with patch.dict(sys.modules, {'qrcode': None}):
+            self.assertContains(self.client.get(self.dashboard), 'Saved surveys')
+            self.assertContains(self.client.get(self.results), 'Public link')
+            self.assertContains(self.client.get(self.public), self.survey.title)
+            with self.assertLogs('webinar_surveys.views', level='ERROR'):
+                self.assertContains(self.client.get(self.qr), 'copy and share the survey link', status_code=503)
