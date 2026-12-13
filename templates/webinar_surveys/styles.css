@@ -38,6 +38,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .hero p { margin-top: 10px; color: #e1edfb; max-width: 63ch; }
 .eyebrow { display: block; font-weight: 650; font-size: .9rem; color: #deecfb; margin-bottom: 7px; }
+.public .hero { background: #fff; color: #000; border: 1px solid var(--line); }
+.public .hero p, .public .hero .eyebrow { color: inherit; }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-weight: 650; }
 .workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 22px; align-items: start; }
 .panel { margin: 0; min-width: 0; background: white; border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 3vw, 27px); }
@@ -108,14 +110,17 @@ meter::-moz-meter-bar { background: var(--blue); }
 .language button, .language a { color: var(--blue); background: transparent; padding-inline: 9px; }
 .language [aria-pressed="true"], .language [aria-current="true"] { background: #e9f2fb; border-color: #c2d7ea; }
 .instructions { color: var(--muted); }
+.question { background: var(--blue); color: #fff; border-color: var(--blue); }
 .question-title { display: flex; align-items: flex-start; gap: 10px; font-weight: 680; line-height: 1.4; }
 .question-title span { flex: 0 0 26px; text-align: center; border-radius: 6px; background: #e9f2fb; color: #164e83; font-size: .85rem; padding: 3px; }
 .options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.option { display: flex; gap: 7px; align-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 9px; padding: 8px; font-size: .87rem; cursor: pointer; overflow-wrap: anywhere; }
-.option:has(input:checked) { background: #eaf4fe; border-color: #216db5; }
-.option:hover { border-color: #618db6; }
-.option input { width: 17px; height: 17px; margin: 0; flex: 0 0 17px; accent-color: var(--blue); }
+.option { display: flex; gap: 7px; align-items: center; min-height: 48px; border: 1px solid #b4d1ec; border-radius: 9px; padding: 8px; font-size: .87rem; cursor: pointer; overflow-wrap: anywhere; }
+.option:hover { background: #154b81; }
+.option:has(input:checked) { background: #10385e; border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+.option input { width: 17px; height: 17px; margin: 0; flex: 0 0 17px; accent-color: #b4d1ec; }
+.option input:focus-visible { outline-color: #fff; }
 .field-error .errorlist, .errorlist { margin: 7px 0 0; padding-inline-start: 19px; color: #9c2029; }
+.question .field-error .errorlist { color: #fff; }
 .error-banner { color: #8c1821; background: #fff1f2; border: 1px solid #edbcc0; padding: 12px; border-radius: 9px; }
 .submit { justify-self: end; min-width: 145px; }
 .thank-you { text-align: center; }
