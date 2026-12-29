@@ -45,6 +45,18 @@ class _Image:
         self.url = url
 
 
+class ApiNewsVideo:
+    """`video` block of the news API."""
+
+    __slots__ = ('url', 'poster', 'content_type', 'use_as_cover')
+
+    def __init__(self, data: dict):
+        self.url = _abs_media_url(data.get('url'))
+        self.poster = _abs_media_url(data.get('poster'))
+        self.content_type = data.get('content_type') or 'video/mp4'
+        self.use_as_cover = bool(data.get('use_as_cover'))
+
+
 class _ApiNewsSection:
     __slots__ = ('id', 'title', 'content', 'description', 'depth', 'image')
 
@@ -84,6 +96,8 @@ class ApiNewsItem:
             self.description = plain[:2000] if plain else ''
         img = _abs_media_url(data.get('image'))
         self.image = _Image(img) if img else None
+        video = data.get('video') or {}
+        self.video = ApiNewsVideo(video) if video.get('url') else None
         extras = []
         for row in data.get('extra_images') or []:
             u = _abs_media_url(row.get('image'))
@@ -120,6 +134,18 @@ class ApiNewsItem:
             self.news_sections = _NewsSectionsList(built)
         else:
             self.news_sections = _NewsSectionsList([])
+
+    @property
+    def cover_video(self):
+        """The video, when the editor chose to show it in place of the cover image."""
+        return self.video if self.video and self.video.use_as_cover else None
+
+    @property
+    def share_image_url(self):
+        """Picture for link previews in social networks."""
+        poster = self.video.poster if self.video else None
+        image = self.image.url if self.image else None
+        return (poster or image) if self.cover_video else (image or poster)
 
     @property
     def sections(self):
@@ -328,6 +354,7 @@ def search_news_rows(query: str):
             'title': item.title,
             'description': item.description,
             'image': item.image,
+            'cover_video': item.cover_video,
             'date': item.date,
             'slug': item.slug,
             'type': 'News',

@@ -15,8 +15,8 @@
       {% url 'news_detail' item.slug as news_detail_path_en %}
     {% endlanguage %}
     {% with seo_canonical=seo_base|add:news_detail_path_en %}
-      {% if item.image %}
-        {% with seo_img=item.image.url %}
+      {% if item.share_image_url %}
+        {% with seo_img=item.share_image_url %}
           {% include 'components/seo_meta.html' with seo_title=item.title seo_description=seo_news_plain|striptags|truncatechars:500 seo_type='article' seo_canonical=seo_canonical seo_image=seo_img seo_article_published=item.date|date:'c' robots=request.LANGUAGE_CODE|news_seo_robots %}
         {% endwith %}
       {% else %}
@@ -144,7 +144,11 @@
                     </div>
                   {% endif %}
 
-                  {% if item.image %}
+                  {% if item.cover_video %}
+                    <div class="blog-images news-detail-featured-image wow fadeInUp" data-wow-delay=".2s" style="margin-top: 0; margin-bottom: 2rem;">
+                      {% include 'components/news_video_cover.html' with video=item.cover_video image=item.image title=item.title inline=True %}
+                    </div>
+                  {% elif item.image %}
                     <div class="blog-images news-detail-featured-image wow fadeInUp" data-wow-delay=".2s" style="margin-top: 0; margin-bottom: 2rem;">
                       <img src="{{ item.image.url }}" alt="{{ item.title }}" />
                     </div>
@@ -169,6 +173,12 @@
                           <div class="news-detail-section-body rich-text-content rich-text-detail">{{ section.content|safe }}</div>
                         </div>
                       {% endfor %}
+                    </div>
+                  {% endif %}
+
+                  {% if item.video and not item.cover_video %}
+                    <div class="news-detail-video wow fadeInUp" data-wow-delay=".35s">
+                      <div data-news-video-player="{{ item.video.url }}" data-news-video-poster="{{ item.video.poster|default:'' }}"></div>
                     </div>
                   {% endif %}
 
@@ -270,6 +280,7 @@
     <script src="{% static 'assets/js/meanmenu.js' %}"></script>
     <script src="{% static 'assets/js/main.js' %} "></script>
 
+    {% include 'components/news_video_assets.html' %}
     {% include 'components/openai_translate_assets.html' %}
         <script src="{% static 'assets/js/navbar.js' %}"></script>
     <script>

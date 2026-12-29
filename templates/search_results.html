@@ -97,9 +97,13 @@
                   <article class="blog-item wow fadeInUp" data-wow-delay=".1s">
                     <div class="blog-content">
                       <h3 class="title"><a href="{% if item.type == 'News' %}{% url 'news_detail' item.slug %}{% else %}{% url 'events_detail' item.slug %}{% endif %}">{{ item.title }}</a></h3>
-                      {% if item.image %}
+                      {% if item.cover_video or item.image %}
                         <div class="blog-thumb" style="margin-top: 1rem; margin-bottom: 1.25rem;">
+                          {% if item.cover_video %}
+                            {% include 'components/news_video_cover.html' with video=item.cover_video image=item.image title=item.title %}
+                          {% else %}
                           <a href="{% if item.type == 'News' %}{% url 'news_detail' item.slug %}{% else %}{% url 'events_detail' item.slug %}{% endif %}"><img src="{{ item.image.url }}" alt="" /></a>
+                          {% endif %}
                           <div class="blog-date">
                             <span class="date">{{ item.date|date:'d' }}</span>
                             <span class="month">{{ item.date|date:'M' }}</span>
@@ -158,7 +162,8 @@
     <script src="{% static 'assets/js/wow.min.js' %}"></script>
     <script src="{% static 'assets/js/meanmenu.js' %}"></script>
     <script src="{% static 'assets/js/main.js' %}"></script>
-        {% include 'components/openai_translate_assets.html' %}
+        {% include 'components/news_video_assets.html' %}
+    {% include 'components/openai_translate_assets.html' %}
         <script src="{% static 'assets/js/navbar.js' %}"></script>
   </body>
 </html>

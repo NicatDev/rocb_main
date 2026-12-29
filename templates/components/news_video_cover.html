@@ -1,0 +1,16 @@
+{% comment %}
+News cover made of a video: its picture with a play button (see news-video.js).
+Expects: video (ApiNewsVideo), image (cover image or None), title. inline=True plays in place instead of a dialog.
+{% endcomment %}
+<button type="button" class="news-video-cover{% if inline %} news-video-cover--inline{% endif %}"
+        data-news-video-src="{{ video.url }}" data-news-video-poster="{{ video.poster|default:'' }}" data-news-video-title="{{ title }}"
+        aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Воспроизвести видео{% else %}Play video{% endif %}: {{ title }}">
+  {% if video.poster %}
+    <img src="{{ video.poster }}" alt="" />
+  {% elif image %}
+    <img src="{{ image.url }}" alt="" />
+  {% else %}
+    <video src="{{ video.url }}#t=0.5" preload="metadata" muted playsinline tabindex="-1"></video>
+  {% endif %}
+  <span class="news-video-cover__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11.2-6.86a1 1 0 0 0 0-1.72L9.52 4.28A1 1 0 0 0 8 5.14z"/></svg></span>
+</button>
